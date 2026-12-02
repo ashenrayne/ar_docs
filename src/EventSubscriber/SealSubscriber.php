@@ -57,6 +57,9 @@ final class SealSubscriber implements EventSubscriberInterface {
     }
     // Never let the edge hold a private doc, whatever set this.
     $response->headers->remove('Surrogate-Control');
+    // The doc's own policy stands alone; a site's report-only one would only
+    // fill its report endpoint with the doc's inline code.
+    $response->headers->remove('Content-Security-Policy-Report-Only');
   }
 
 }

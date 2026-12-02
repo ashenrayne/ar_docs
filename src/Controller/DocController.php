@@ -180,12 +180,19 @@ class DocController extends ControllerBase {
 
   /**
    * Never cached, at Drupal, the edge or the browser; never indexed.
+   *
+   * The doc carries its own policy too. A site's CSP is written for its theme,
+   * and a doc is one self-contained file whose styles and script are all
+   * inline, so the site's policy would block both. This one lets the doc run
+   * and nothing else: inline code, images from the site and data: URIs, saves
+   * to the site, and no framing.
    */
   protected function headers(): array {
     return [
       'Cache-Control' => 'no-store, private, max-age=0',
       'X-Robots-Tag' => 'noindex, nofollow',
       'Referrer-Policy' => 'no-referrer',
+      'Content-Security-Policy' => "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; font-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
     ];
   }
 

@@ -123,6 +123,27 @@ class DocControllerTest extends KernelTestBase {
   }
 
   /**
+   * A site's CSP can't block the doc's inline styles and script.
+   *
+   * The csp module sets its policy on the way out, written for the theme; on
+   * cfn it left a doc unstyled and its Save dead.
+   */
+  public function testSitePolicyGivesWayToTheDocs(): void {
+    // Stands in for the csp module.
+    $this->container->get('event_dispatcher')->addListener(KernelEvents::RESPONSE, function (ResponseEvent $event) {
+      $event->getResponse()->headers->set('Content-Security-Policy', "script-src 'self'; style-src 'self'");
+      $event->getResponse()->headers->set('Content-Security-Policy-Report-Only', "default-src 'self'");
+    });
+
+    $page = $this->request('GET', "/doc/{$this->token}");
+    $policy = (string) $page->headers->get('Content-Security-Policy');
+    $this->assertStringContainsString("script-src 'unsafe-inline'", $policy);
+    $this->assertStringContainsString("style-src 'unsafe-inline'", $policy);
+    $this->assertStringContainsString("frame-ancestors 'none'", $policy);
+    $this->assertFalse($page->headers->has('Content-Security-Policy-Report-Only'));
+  }
+
+  /**
    * Only an active link to an existing doc opens.
    */
   public function testUnknownAndRevokedLinksAreNotFound(): void {

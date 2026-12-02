@@ -36,6 +36,8 @@ links are the ones to send.
   restores the doc exactly as served, so site-wide rewriting (email cloaking, phone links,
   tag injection) can't change it.
 - Saves are same-site only, size-capped and rate-limited.
+- Docs carry their own Content-Security-Policy, replacing the site's: a site policy written for
+  its theme blocks a doc's inline styles and script, leaving it unstyled with Save dead.
 
 - **Open docs and reviews.** An open doc shows how much is answered, and Save becomes **Finish**
   at 100%. A review (a doc that ships with every answer already filled in, or one the recipient
